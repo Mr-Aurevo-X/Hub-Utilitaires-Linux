@@ -421,7 +421,7 @@ class MainWindow(Adw.ApplicationWindow):
         run_in_thread(work, done)
 
     def _maybe_check_updates(self) -> bool:
-        if not bool(self._settings.get("auto_update_on_startup", True)):
+        if not bool(self._settings.get("auto_update_on_startup", False)):
             return False
 
         def work() -> dict[str, Any] | None:

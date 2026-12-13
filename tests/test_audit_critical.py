@@ -332,3 +332,56 @@ def test_broken_symlinks_reports_loops(tmp_path: Path) -> None:
     (tmp_path / "good").symlink_to(tmp_path / "ok")
     hits = batchutil.broken_symlinks(tmp_path)
     assert sorted(p.name for p in hits.paths) == ["a", "b"]
+
+
+# --- update check is opt-in ---------------------------------------------------
+
+
+def test_update_check_is_off_by_default() -> None:
+    from core import settings
+
+    assert settings.DEFAULTS["auto_update_on_startup"] is False
+    assert settings.load_settings()["auto_update_on_startup"] is False
+
+
+def test_update_check_off_for_existing_prefs_without_key() -> None:
+    import json
+
+    from core import settings
+
+    settings.settings_path().write_text(json.dumps({"language": "en", "language_chosen": True}))
+    assert settings.load_settings()["auto_update_on_startup"] is False
+
+
+def test_update_check_opt_in_is_kept() -> None:
+    from core import settings
+
+    data = settings.load_settings()
+    data["auto_update_on_startup"] = True
+    settings.save_settings(data)
+    assert settings.load_settings()["auto_update_on_startup"] is True
+
+
+def test_startup_does_not_check_updates_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gtk
+
+    if not Gtk.init_check():
+        pytest.skip("no display")
+    from core import updater
+    from ui.main_window import MainWindow
+
+    def boom(*_a: object, **_k: object) -> None:
+        raise AssertionError("network update check at startup")
+
+    monkeypatch.setattr(updater, "check_for_update", boom)
+    app = Adw.Application(application_id="org.mraurevox.HubUtilitaires.Test2")
+    app.register(None)
+    win = MainWindow(application=app)
+    try:
+        assert win._maybe_check_updates() is False
+    finally:
+        win.destroy()

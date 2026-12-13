@@ -14,7 +14,7 @@ from core.paths import config_dir, settings_path
 DEFAULTS: dict[str, Any] = {
     "language": "fr",
     "language_chosen": False,
-    "auto_update_on_startup": True,
+    "auto_update_on_startup": False,  # opt-in: no network call at startup by default
     "find_max_results": 400,
     "last_folder": "",
     "last_page": "find",
