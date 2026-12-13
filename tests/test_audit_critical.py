@@ -323,3 +323,12 @@ def test_update_dialog_body_without_html_url() -> None:
 
     body = format_update_dialog_body({"version": "9.9.9", "current": "1.1.6"})
     assert FLATPAK_PUBLIC_RELEASES in body
+
+
+def test_broken_symlinks_reports_loops(tmp_path: Path) -> None:
+    (tmp_path / "a").symlink_to(tmp_path / "b")
+    (tmp_path / "b").symlink_to(tmp_path / "a")
+    (tmp_path / "ok").write_text("x")
+    (tmp_path / "good").symlink_to(tmp_path / "ok")
+    hits = batchutil.broken_symlinks(tmp_path)
+    assert sorted(p.name for p in hits.paths) == ["a", "b"]
