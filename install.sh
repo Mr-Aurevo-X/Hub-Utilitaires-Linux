@@ -253,7 +253,8 @@ install_app_files() {
       "${SCRIPT_DIR}/" "${INSTALL_DIR}/"
   else
     find "${INSTALL_DIR}" -mindepth 1 -maxdepth 1 ! -name 'updates' -exec rm -rf {} +
-    for item in main.py VERSION LICENSE COPYRIGHT LEGAL.md README.md requirements.txt \
+    for item in main.py VERSION LICENSE COPYRIGHT NOTICE LEGAL.md README.md requirements.txt \
+                PRIVACY.md SECURITY.md TERMS.md THIRD_PARTY_NOTICES.md TRADEMARK.md \
                 LANCER.sh INSTALLER-RACCOURCI.sh Hub-Utilitaires.desktop \
                 install.sh uninstall.sh Makefile MANIFEST \
                 core ui ui_kit packaging; do

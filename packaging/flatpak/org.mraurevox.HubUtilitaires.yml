@@ -48,7 +48,8 @@ modules:
       - install -d ${FLATPAK_DEST}/share/hub-utilitaires
       - find core ui -type d -name __pycache__ -prune -exec rm -rf {} +
       - find core ui -type f -name '*.pyc' -delete
-      - cp -a main.py VERSION LICENSE COPYRIGHT LEGAL.md README.md requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-utilitaires/
+      - cp -a main.py VERSION LICENSE COPYRIGHT NOTICE LEGAL.md README.md PRIVACY.md SECURITY.md TERMS.md
+        THIRD_PARTY_NOTICES.md TRADEMARK.md requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-utilitaires/
       - install -Dm755 packaging/flatpak/hub-utilitaires.in ${FLATPAK_DEST}/bin/hub-utilitaires
       - install -Dm644 packaging/flatpak/org.mraurevox.HubUtilitaires.desktop
         ${FLATPAK_DEST}/share/applications/org.mraurevox.HubUtilitaires.desktop
