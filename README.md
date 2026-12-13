@@ -37,10 +37,10 @@ You need [Flatpak](https://flatpak.org/setup/) with the Flathub remote. The GNOM
 ```bash
 rm -f org.mraurevox.HubUtilitaires.flatpak
 wget --no-continue -O org.mraurevox.HubUtilitaires.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/v1.1.6/org.mraurevox.HubUtilitaires.flatpak
+  https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/v1.1.7/org.mraurevox.HubUtilitaires.flatpak
 flatpak install --user -y --reinstall ./org.mraurevox.HubUtilitaires.flatpak
 wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/v1.1.6/INSTALLER-RACCOURCI-FLATPAK.sh
+  https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/v1.1.7/INSTALLER-RACCOURCI-FLATPAK.sh
 bash ./INSTALLER-RACCOURCI-FLATPAK.sh
 flatpak run org.mraurevox.HubUtilitaires
 ```
