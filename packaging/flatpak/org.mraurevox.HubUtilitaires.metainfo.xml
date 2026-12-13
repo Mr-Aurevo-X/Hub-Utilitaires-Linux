@@ -10,8 +10,8 @@
       lots et carte disque locale. Traitement 100 % local.
     </p>
     <p>
-      Aucune télémétrie. La seule connexion réseau éventuelle est la
-      vérification des mises à jour GitHub (désactivable).
+      Aucune télémétrie. Par défaut, aucune connexion réseau : la
+      vérification des mises à jour GitHub est optionnelle (désactivée par défaut).
     </p>
   </description>
   <metadata_license>CC0-1.0</metadata_license>
