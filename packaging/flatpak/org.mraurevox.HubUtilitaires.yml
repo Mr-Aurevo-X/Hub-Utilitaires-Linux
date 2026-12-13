@@ -1,6 +1,6 @@
 app-id: org.mraurevox.HubUtilitaires
 runtime: org.gnome.Platform
-runtime-version: "49"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 command: hub-utilitaires
 finish-args:
@@ -13,7 +13,6 @@ finish-args:
   - --filesystem=xdg-config/hub-utilitaires:create
   - --filesystem=xdg-data/hub-utilitaires:create
   - --talk-name=org.freedesktop.Flatpak
-  - --talk-name=org.freedesktop.Notifications
 modules:
   - name: python3-pillow
     buildsystem: simple
@@ -29,6 +28,15 @@ modules:
         - --share=network
     build-commands:
       - python3 -m pip install --prefix=${FLATPAK_DEST} "pypdf>=5.1,<7"
+  - name: python3-cryptography
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      # pypdf needs it for AES (PDF encrypt / decrypt). The SDK has it, the Platform does not:
+      # --ignore-installed so it lands in /app. Binary wheel only.
+      - 'python3 -m pip install --prefix=${FLATPAK_DEST} --ignore-installed --only-binary=:all: "cryptography>=3.1"'
   - name: python3-yaml
     buildsystem: simple
     build-options:
@@ -49,7 +57,8 @@ modules:
       - install -d ${FLATPAK_DEST}/share/hub-utilitaires
       - find core ui -type d -name __pycache__ -prune -exec rm -rf {} +
       - find core ui -type f -name '*.pyc' -delete
-      - cp -a main.py VERSION LICENSE COPYRIGHT LEGAL.md README.md requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-utilitaires/
+      - cp -a main.py VERSION LICENSE COPYRIGHT NOTICE LEGAL.md README.md PRIVACY.md SECURITY.md TERMS.md
+        THIRD_PARTY_NOTICES.md TRADEMARK.md requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-utilitaires/
       - install -Dm755 packaging/flatpak/hub-utilitaires.in ${FLATPAK_DEST}/bin/hub-utilitaires
       - install -Dm644 packaging/flatpak/org.mraurevox.HubUtilitaires.desktop
         ${FLATPAK_DEST}/share/applications/org.mraurevox.HubUtilitaires.desktop

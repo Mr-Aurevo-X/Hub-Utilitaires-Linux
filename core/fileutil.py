@@ -110,7 +110,7 @@ def flatpak_info(app_id: str = "org.mraurevox.HubUtilitaires") -> str:
 
     exe = host.which("flatpak") or "flatpak"
     try:
-        completed = subprocess.run(
+        completed = host.run(
             [exe, "info", app_id],
             capture_output=True,
             text=True,

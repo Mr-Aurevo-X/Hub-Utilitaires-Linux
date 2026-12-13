@@ -10,8 +10,8 @@
       lots et carte disque locale. Traitement 100 % local.
     </p>
     <p>
-      Aucune télémétrie. La seule connexion réseau éventuelle est la
-      vérification des mises à jour GitHub (désactivable).
+      Aucune télémétrie. Par défaut, aucune connexion réseau : la
+      vérification des mises à jour GitHub est optionnelle (désactivée par défaut).
     </p>
   </description>
   <metadata_license>CC0-1.0</metadata_license>
@@ -25,6 +25,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.7" date="2026-12-13">
+      <description>
+        <p>GNOME 51 runtime. PDF encrypt/decrypt fixed in the Flatpak (cryptography bundled). Sidebar: no more dotted trails after folding a group. File page opens again. Safer batch rename (no merge of two files, rollback on error). Update check is now opt-in (off by default).</p>
+      </description>
+    </release>
     <release version="1.1.6" date="2026-09-20">
       <description>
         <p>Soutien : Discord + crypto (onglet Soutien). PayPal/Revolut retirés.</p>

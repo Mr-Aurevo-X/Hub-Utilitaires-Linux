@@ -62,7 +62,7 @@ flatpak run org.mraurevox.HubUtilitaires
 ```
 
 Recherche, pipette, rename, hash (SHA-256/512/BLAKE2), images/EXIF, PDF, atelier (texte / encode / QR).  
-Prérequis : Flatpak + Flathub + runtime `org.gnome.Platform//49`.  
+Prérequis : Flatpak + Flathub + runtime `org.gnome.Platform//51`.  
 Données : `~/.config/hub-utilitaires/`, `~/.local/share/hub-utilitaires/`.
 
 ### Mentions légales Hub Utilitaires (CGU / RGPD)

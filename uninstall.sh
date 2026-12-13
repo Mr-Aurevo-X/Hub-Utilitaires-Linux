@@ -45,4 +45,4 @@ fi
 
 echo "OK — desinstalle."
 echo "Les paquets systeme (python3-gi, GTK4, Pillow) ne sont pas retires."
-echo "Les preferences (~/.config/hub-utilitaires/) sont conservees."
+echo "Les preferences (~/.config/Mr-Aurevo-X/hubs/utilitaires/) sont conservees."

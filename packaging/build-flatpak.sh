@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Construit un bundle .flatpak (runtime Flathub GNOME 49).
+# Construit un bundle .flatpak (runtime Flathub GNOME 51).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

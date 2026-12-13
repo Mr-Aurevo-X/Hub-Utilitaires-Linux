@@ -123,7 +123,7 @@ def format_update_dialog_commands(info: dict[str, Any]) -> str:
 def format_update_dialog_body(info: dict[str, Any]) -> str:
     latest = str(info.get("version") or "?")
     current = str(info.get("current") or local_version())
-    release_url = str(info.get("html_url") or PUBLIC_RELEASES)
+    release_url = str(info.get("html_url") or FLATPAK_PUBLIC_RELEASES)
     parts = [
         f"Hub Utilitaires {latest} disponible (vous avez {current}).",
         "",

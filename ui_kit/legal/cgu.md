@@ -14,7 +14,7 @@ Logiciel libre sous GNU GPL-3.0-or-later. Conservez les mentions de copyright et
 
 ## 3. Aucune installation automatique
 
-Le logiciel est livré autonome. L'éditeur n'a aucune obligation de versions futures. La vérif. GitHub et le bouton « Vérifier les mises à jour » n'installent rien : uniquement des commandes à copier-coller.
+Le logiciel est livré autonome. L'éditeur n'a aucune obligation de versions futures. La vérif. GitHub (désactivée par défaut) et le bouton « Vérifier les mises à jour » n'installent rien : uniquement des commandes à copier-coller.
 
 ## 4. Responsabilité
 

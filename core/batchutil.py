@@ -276,14 +276,13 @@ def broken_symlinks(root: Path, *, limit: int = 8000, cancel: Event | None = Non
             if not path.is_symlink():
                 continue
             try:
-                target = path.readlink()
                 resolved = path.resolve(strict=False)
                 if not resolved.exists():
                     hits.append(path)
                     if len(hits) >= limit:
                         truncated = True
                         return PathHits(hits, truncated, limit)
-            except OSError:
+            except (OSError, RuntimeError):  # RuntimeError: symlink loop on Python < 3.13
                 hits.append(path)
                 if len(hits) >= limit:
                     truncated = True

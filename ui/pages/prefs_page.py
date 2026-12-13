@@ -144,7 +144,7 @@ class PrefsPage:
         toggle_row, toggle = compat.switch_row(
             i18n.t("auto_update"),
             i18n.t("auto_update_subtitle"),
-            bool(self._settings.get("auto_update_on_startup", True)),
+            bool(self._settings.get("auto_update_on_startup", False)),
         )
         upd.add(toggle_row)
         page.add(upd)
