@@ -35,6 +35,7 @@ Les tests de l'app n'ont jamais touché le vrai `~/.config` : `tests/conftest.py
 | `a1f1966` | README/uninstall : mauvais dossier de config ; COMPAT.md : « dépôt privé », « MAJ auto » (faux) | Documentation trompeuse |
 | `7d4169a` | `export_icons`, `auto_rotate_exif`, `compare_images` définis deux fois à l'identique dans `core/resize.py` | Nettoyage, aucun changement de comportement |
 | `7312dbc` | `graphify-out/` (1,4 Mo, cache régénéré avec mtimes locales) versionné | Plus suivi par git ; fichiers gardés sur disque, ajoutés au `.gitignore` |
+| (runtime) | Flatpak : `cryptography` absent du bundle → **chiffrer/déchiffrer un PDF (AES) échouait** dans le Flatpak (49 comme 51 ; les tests natifs passaient grâce au paquet système). Ajouté au manifest et à `requirements.txt` | Fonction PDF annoncée cassée dans la 1.1.6 publiée |
 | `afd00f3` | Vérification MAJ GitHub activée par défaut | Désormais opt-in : aucun appel réseau au démarrage par défaut (testé : 0 connexion) |
 | `62aea62`, `b042c21`, `12db351` | Fichiers légaux, README anglais | Voir §6 |
 | `d0b999d`, `bc1a13e` | Tests ajoutés : `tests/test_audit_critical.py` (mots de passe, hash, lots, renommage, construction de chaque page, dialogue MAJ) + `tests/conftest.py` | 4 des nouveaux tests échouent sur `main`, tous passent ici |
@@ -42,7 +43,7 @@ Les tests de l'app n'ont jamais touché le vrai `~/.config` : `tests/conftest.py
 ## 3. Reste à décider (produit / sécurité) — non modifié
 
 1. **`--talk-name=org.freedesktop.Flatpak` (sandbox escape).** Cette permission permet à l'app de lancer n'importe quelle commande sur l'hôte (`flatpak-spawn --host`). Usages réels : lecture QR via `zbarimg` de l'hôte (Atelier), `flatpak info` (page Fichier), `host.which`. Le code d'ouverture de terminal pour les MAJ (`open_terminal_script`) n'est appelé nulle part. Recommandation : retirer la permission et embarquer un décodeur QR (ex. `zbar` en module Flatpak) ou retirer « Lire QR » du Flatpak. C'est la seule permission qui casse le modèle « 100 % local, isolé ».
-2. **Runtime GNOME 49 → 51.** GNOME 51 est sur Flathub depuis 2026-12 ; 49 est encore maintenu, mais il faudra passer à 50/51 avant sa fin de vie. Le changement impose un nouveau runtime aux utilisateurs : non fait ici.
+2. ~~Runtime GNOME 49 → 51~~ → **fait** (décision utilisateur) : manifest en `runtime-version: "51"` (Python 3.14, GTK 4.24, libadwaita 1.10). Testé dans le bac à sable : 137/137 tests, 10 pages, Fichier, Renommer (+ annuler), Préférences, 0 connexion réseau. Les utilisateurs devront télécharger le runtime 51 à la prochaine installation.
 3. ~~Vérification MAJ GitHub activée par défaut~~ → **fait** (`afd00f3`, décision utilisateur) : désactivée par défaut, opt-in dans Préférences. Les prefs sans la clé sont lues comme « off » ; un opt-in explicite est conservé. Note : les installations ≤ 1.1.6 ont enregistré `"auto_update_on_startup": true` dans leur `settings.json` (le code écrivait tous les défauts), elles garderont donc la vérif active jusqu'à ce que l'utilisateur la décoche.
 4. **`--filesystem=home`** : nécessaire pour un outil fichiers ; `xdg-config/hub-utilitaires:create` et `xdg-data/hub-utilitaires:create` sont redondants avec `home` (servent seulement à la migration et au `launch.log`).
 
