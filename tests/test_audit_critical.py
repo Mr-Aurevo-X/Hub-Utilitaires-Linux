@@ -315,3 +315,11 @@ def test_every_nav_page_builds() -> None:
             assert win._stack.get_visible_child_name() == key
     finally:
         win.destroy()
+
+
+def test_update_dialog_body_without_html_url() -> None:
+    from core.update_fetch import format_update_dialog_body
+    from core.update_url import FLATPAK_PUBLIC_RELEASES
+
+    body = format_update_dialog_body({"version": "9.9.9", "current": "1.1.6"})
+    assert FLATPAK_PUBLIC_RELEASES in body
