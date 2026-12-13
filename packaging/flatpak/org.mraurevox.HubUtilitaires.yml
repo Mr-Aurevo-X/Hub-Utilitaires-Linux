@@ -13,7 +13,6 @@ finish-args:
   - --filesystem=xdg-config/hub-utilitaires:create
   - --filesystem=xdg-data/hub-utilitaires:create
   - --talk-name=org.freedesktop.Flatpak
-  - --talk-name=org.freedesktop.Notifications
 modules:
   - name: python3-pillow
     buildsystem: simple
