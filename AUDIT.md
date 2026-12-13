@@ -14,7 +14,7 @@ Branche `verif/linux-audit`, depuis `main` @ `a2f6148` (version 1.1.6). Machine 
 | App native : ouverture des 10 pages de la sidebar, FR et EN, capture de chaque page | **KO avant correctif** : la page **Fichier** plantait à l'ouverture (TypeError) → corrigé, 10/10 OK |
 | App **dans le bac à sable Flatpak** (`flatpak build`, mêmes sockets que le manifest), 10 pages | 1.1.6 publiée : page Fichier KO ; build de cette branche : 10/10 OK |
 | Dépendances embarquées dans le Flatpak | Pillow 12.3.0, pypdf 6.21.4, segno 1.6.6, PyYAML présents |
-| `pytest` | 100 tests existants OK → **133** tests OK sur la branche |
+| `pytest` | 100 tests existants OK → **137** tests OK sur la branche |
 | Trafic réseau (sockets espionnés pendant le parcours UI) | Vérif MAJ désactivée : **aucune** connexion. Vérif MAJ activée (défaut) : une seule cible, `api.github.com:443` |
 | Secrets (historique complet, 35 commits, `gitleaks git`) | Aucune fuite. Seules occurrences : clés d'exemple AWS dans les tests de `secretscan` |
 
@@ -35,13 +35,15 @@ Les tests de l'app n'ont jamais touché le vrai `~/.config` : `tests/conftest.py
 | `a1f1966` | README/uninstall : mauvais dossier de config ; COMPAT.md : « dépôt privé », « MAJ auto » (faux) | Documentation trompeuse |
 | `7d4169a` | `export_icons`, `auto_rotate_exif`, `compare_images` définis deux fois à l'identique dans `core/resize.py` | Nettoyage, aucun changement de comportement |
 | `7312dbc` | `graphify-out/` (1,4 Mo, cache régénéré avec mtimes locales) versionné | Plus suivi par git ; fichiers gardés sur disque, ajoutés au `.gitignore` |
+| `afd00f3` | Vérification MAJ GitHub activée par défaut | Désormais opt-in : aucun appel réseau au démarrage par défaut (testé : 0 connexion) |
+| `62aea62`, `b042c21`, `12db351` | Fichiers légaux, README anglais | Voir §6 |
 | `d0b999d`, `bc1a13e` | Tests ajoutés : `tests/test_audit_critical.py` (mots de passe, hash, lots, renommage, construction de chaque page, dialogue MAJ) + `tests/conftest.py` | 4 des nouveaux tests échouent sur `main`, tous passent ici |
 
 ## 3. Reste à décider (produit / sécurité) — non modifié
 
 1. **`--talk-name=org.freedesktop.Flatpak` (sandbox escape).** Cette permission permet à l'app de lancer n'importe quelle commande sur l'hôte (`flatpak-spawn --host`). Usages réels : lecture QR via `zbarimg` de l'hôte (Atelier), `flatpak info` (page Fichier), `host.which`. Le code d'ouverture de terminal pour les MAJ (`open_terminal_script`) n'est appelé nulle part. Recommandation : retirer la permission et embarquer un décodeur QR (ex. `zbar` en module Flatpak) ou retirer « Lire QR » du Flatpak. C'est la seule permission qui casse le modèle « 100 % local, isolé ».
 2. **Runtime GNOME 49 → 51.** GNOME 51 est sur Flathub depuis 2026-12 ; 49 est encore maintenu, mais il faudra passer à 50/51 avant sa fin de vie. Le changement impose un nouveau runtime aux utilisateurs : non fait ici.
-3. **Vérification MAJ GitHub activée par défaut** (`auto_update_on_startup: True`). C'est annoncé (README, metainfo) et elle ne contacte que `api.github.com`, mais elle transmet l'IP et l'User-Agent à GitHub à chaque démarrage. Le défaut n'a pas été changé (consigne).
+3. ~~Vérification MAJ GitHub activée par défaut~~ → **fait** (`afd00f3`, décision utilisateur) : désactivée par défaut, opt-in dans Préférences. Les prefs sans la clé sont lues comme « off » ; un opt-in explicite est conservé. Note : les installations ≤ 1.1.6 ont enregistré `"auto_update_on_startup": true` dans leur `settings.json` (le code écrivait tous les défauts), elles garderont donc la vérif active jusqu'à ce que l'utilisateur la décoche.
 4. **`--filesystem=home`** : nécessaire pour un outil fichiers ; `xdg-config/hub-utilitaires:create` et `xdg-data/hub-utilitaires:create` sont redondants avec `home` (servent seulement à la migration et au `launch.log`).
 
 ## 4. Points techniques restants (non bloquants)
@@ -68,7 +70,21 @@ Les tests de l'app n'ont jamais touché le vrai `~/.config` : `tests/conftest.py
 - `packaging/COMPAT.md` décrit encore une ligne « Natif — linux-releases ».
 - `install.sh` / `uninstall.sh` / `LANCER.sh` : installation native depuis les sources (dev local, autorisé).
 
-## 6. Cohérence
+## 6. Licence et fichiers légaux (alignés sur l'app Windows `Hub-Utilitaires`)
+
+- Ajoutés, adaptés à Linux : `NOTICE`, `PRIVACY.md`, `SECURITY.md`, `TERMS.md`, `THIRD_PARTY_NOTICES.md`, `TRADEMARK.md`. `LICENSE` était déjà identique au texte GPL-3.0 de la référence. Ces fichiers sont copiés dans le Flatpak et dans l'install native.
+- `LICENSE.fr.md` **n'existe pas** dans le dépôt Windows de référence (HTTP 404) : pas créé. Une traduction française de la GPL n'a de toute façon aucune valeur juridique (la FSF n'en approuve aucune).
+- En-têtes SPDX : les 78 fichiers `.py`/`.sh` sont déjà en `GPL-3.0-or-later` ; metainfo `project_license` = `GPL-3.0-or-later` ; aucune mention PolyForm ou « tous droits réservés » restante (LEGAL.md renvoie maintenant à TRADEMARK.md).
+- Le dépôt est sous GPL depuis le tout premier commit (v1.0.0) : pas de clause « anciennes versions sous PolyForm » comme sur Windows.
+- README réécrit en anglais avec la structure du README Windows (badges release / licence / « Linux (Flatpak) », capture `docs/screenshots/ui.png`). LEGAL.md reste bilingue FR/EN (affiché dans l'app).
+
+### Réglages GitHub à faire (non modifiés, consigne)
+
+- **Topic `polyform-noncommercial`** sur `Hub-Utilitaires-Linux` : faux, le code est GPL-3.0-or-later depuis v1.0.0. À retirer.
+- **Signalement privé de vulnérabilités désactivé** (`private-vulnerability-reporting: false`) alors que `SECURITY.md` envoie vers `security/advisories/new` (il est activé sur le dépôt Windows). À activer : Settings → Code security → Private vulnerability reporting.
+- Description du dépôt : « No account, no telemetry » reste vrai ; elle peut ajouter « update check opt-in ».
+
+## 7. Cohérence
 
 | Élément | Valeur |
 | --- | --- |
