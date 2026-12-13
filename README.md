@@ -32,7 +32,7 @@ A local toolbox for Linux (GTK 4 + libadwaita): file search, batch renaming, bat
 
 ## Install (Flatpak)
 
-You need [Flatpak](https://flatpak.org/setup/) with the Flathub remote. The GNOME 49 runtime is installed from Flathub on the first install.
+You need [Flatpak](https://flatpak.org/setup/) with the Flathub remote. The GNOME 51 runtime is installed from Flathub on the first install.
 
 ```bash
 rm -f org.mraurevox.HubUtilitaires.flatpak
