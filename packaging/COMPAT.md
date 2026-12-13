@@ -4,10 +4,10 @@
 
 | Canal | Repo | Assets | Garantie |
 | --- | --- | --- | --- |
-| Flatpak (recommandé) | [linux-flatpak-releases](https://github.com/Mr-Aurevo-X/linux-flatpak-releases) | `org.mraurevox.HubUtilitaires.flatpak` | Même UI sur Mint, Ubuntu, Fedora, Arch, CachyOS, openSUSE (runtime Flathub GNOME 49) ; **MAJ auto** |
+| Flatpak (recommandé) | [Hub-Utilitaires-Linux releases](https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases) | `org.mraurevox.HubUtilitaires.flatpak` | Même UI sur Mint, Ubuntu, Fedora, Arch, CachyOS, openSUSE (runtime Flathub GNOME 49) ; MAJ : vérification GitHub + commandes à copier |
 | Natif | [linux-releases](https://github.com/Mr-Aurevo-X/linux-releases) | `MrAurevoX_Kit-*.tar.gz` (nom de fichier **historique** du canal ; produit = Hub Utilitaires) | Paquets de **votre** distro via `install.sh` ; **MAJ auto** (`install.sh --skip-deps`) |
 
-Le dépôt source `Hub-Utilitaires` reste **privé**. Ces hubs hébergent aussi Crypto Tracker et Gest Linux Pro.
+Le dépôt source `Hub-Utilitaires-Linux` est **public** et héberge les releases Flatpak.
 
 ## Flatpak — prérequis
 

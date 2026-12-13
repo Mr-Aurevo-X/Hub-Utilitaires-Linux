@@ -39,7 +39,7 @@ Dev sans installer : `bash LANCER.sh`
 
 100 % local. **Pas de télémétrie.** Les outils métier n’ouvrent aucune connexion. La seule option réseau est la vérification GitHub au démarrage (activée par défaut, désactivable). Pas d’installation automatique : uniquement des commandes à copier-coller.
 
-Données : `~/.config/hub-utilitaires/` · `~/.local/share/hub-utilitaires/`
+Données : `~/.config/Mr-Aurevo-X/hubs/utilitaires/` · `~/.local/share/hub-utilitaires/` (Flatpak : sous `~/.var/app/org.mraurevox.HubUtilitaires/`)
 
 Licence et mentions : [LEGAL.md](LEGAL.md) · [LICENSE](LICENSE)
 
@@ -75,7 +75,7 @@ Dev without install: `bash LANCER.sh`
 
 Local-first. **No telemetry.** Tools stay offline. Optional GitHub update check at startup (on by default, can be disabled). No auto-install: copy-paste commands only.
 
-Data: `~/.config/hub-utilitaires/` · `~/.local/share/hub-utilitaires/`
+Data: `~/.config/Mr-Aurevo-X/hubs/utilitaires/` · `~/.local/share/hub-utilitaires/` (Flatpak: under `~/.var/app/org.mraurevox.HubUtilitaires/`)
 
 Legal: [LEGAL.md](LEGAL.md) · [LICENSE](LICENSE)
 
