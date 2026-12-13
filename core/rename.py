@@ -158,9 +158,12 @@ def _unique_name(src: Path, new_name: str, used: set[str], policy: str) -> str |
     if key not in used and not dest.exists():
         used.add(key)
         return new_name
-    if policy == "overwrite":
+    if policy == "overwrite" and key not in used:
+        # Overwrite a file already on disk, never another file of the same batch.
         used.add(key)
         return new_name
+    if policy == "overwrite":
+        policy = "suffix"
     if policy == "skip":
         return None
     if policy not in {"suffix", "error"}:
@@ -172,7 +175,7 @@ def _unique_name(src: Path, new_name: str, used: set[str], policy: str) -> str |
     while n < 10000:
         cand = f"{stem}_{n}{ext}"
         dest = src.with_name(cand)
-        key = str(dest)
+        key = str(dest.resolve()) if dest.parent.exists() else str(dest)
         if key not in used and not dest.exists():
             used.add(key)
             return cand
@@ -221,6 +224,22 @@ def preview(
     return rows
 
 
+def _rollback(staged: list[tuple[Path, Path]], mapping: list[tuple[Path, Path]]) -> None:
+    """Best effort: put files back under their original names after a failed batch."""
+    for dest, src in reversed(mapping):
+        try:
+            if dest.exists() and not src.exists():
+                dest.rename(src)
+        except OSError:
+            continue
+    for src, tmp in reversed(staged):
+        try:
+            if tmp.exists() and not src.exists():
+                tmp.rename(src)
+        except OSError:
+            continue
+
+
 def apply(rows: list[tuple[Path, str]], *, record_undo: bool = True, overwrite: bool = False) -> list[Path]:
     global _LAST_UNDO
     done: list[Path] = []
@@ -235,10 +254,20 @@ def apply(rows: list[tuple[Path, str]], *, record_undo: bool = True, overwrite: 
             n += 1
             tmp = src.with_name(f".kit-ren-{n}-{src.name}.tmp")
         temps.append((src, tmp, dest))
+    dests = [dest for _src, _tmp, dest in temps]
+    if len(set(dests)) != len(dests):
+        raise RenameError("plusieurs fichiers vers le même nom cible")
+    if not overwrite:
+        moving = {src for src, _tmp, _dest in temps}
+        for dest in dests:
+            if dest.exists() and dest not in moving:
+                raise RenameError(f"existe déjà : {dest}")
     mapping: list[tuple[Path, Path]] = []
+    staged: list[tuple[Path, Path]] = []
     try:
         for src, tmp, _dest in temps:
             src.rename(tmp)
+            staged.append((src, tmp))
         for src, tmp, dest in temps:
             if dest.exists():
                 if not overwrite:
@@ -247,7 +276,10 @@ def apply(rows: list[tuple[Path, str]], *, record_undo: bool = True, overwrite: 
             tmp.rename(dest)
             done.append(dest)
             mapping.append((dest, src))
-    except OSError as exc:
+    except (OSError, RenameError) as exc:
+        _rollback(staged, mapping)
+        if isinstance(exc, RenameError):
+            raise
         raise RenameError(str(exc)) from exc
     if record_undo:
         _LAST_UNDO = mapping
