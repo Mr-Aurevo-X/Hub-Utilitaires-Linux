@@ -18,8 +18,10 @@ def clear_list(box: Gtk.ListBox) -> None:
         child = nxt
 
 
-def scrolled(child: Gtk.Widget) -> Gtk.ScrolledWindow:
+def scrolled(child: Gtk.Widget, *, min_content_height: int = 0) -> Gtk.ScrolledWindow:
     sc = Gtk.ScrolledWindow()
+    if min_content_height > 0:
+        sc.set_min_content_height(min_content_height)
     sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     sc.set_vexpand(True)
     sc.set_child(child)

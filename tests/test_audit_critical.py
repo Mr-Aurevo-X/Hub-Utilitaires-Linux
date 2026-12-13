@@ -289,3 +289,29 @@ def test_rename_target_cannot_leave_folder(tmp_path: Path) -> None:
     assert rows == [(tmp_path / "f", "escape")]
     with pytest.raises(rename.RenameError):
         rename.preview([tmp_path / "f"], "", "..")
+
+
+# --- UI: every sidebar page must build ---------------------------------------
+
+
+def test_every_nav_page_builds() -> None:
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gtk
+
+    if not Gtk.init_check():
+        pytest.skip("no display")
+    from ui.main_window import MainWindow
+    from ui.nav import nav_pages
+
+    app = Adw.Application(application_id="org.mraurevox.HubUtilitaires.Test")
+    app.register(None)
+    win = MainWindow(application=app)
+    try:
+        for key, _title in nav_pages():
+            win._show_page(key)
+            assert win._stack.get_visible_child_name() == key
+    finally:
+        win.destroy()
