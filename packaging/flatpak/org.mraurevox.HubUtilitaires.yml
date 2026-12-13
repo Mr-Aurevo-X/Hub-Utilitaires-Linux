@@ -1,6 +1,6 @@
 app-id: org.mraurevox.HubUtilitaires
 runtime: org.gnome.Platform
-runtime-version: "49"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 command: hub-utilitaires
 finish-args:
@@ -28,6 +28,15 @@ modules:
         - --share=network
     build-commands:
       - python3 -m pip install --prefix=${FLATPAK_DEST} "pypdf>=5.1,<7"
+  - name: python3-cryptography
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      # pypdf needs it for AES (PDF encrypt / decrypt). The SDK has it, the Platform does not:
+      # --ignore-installed so it lands in /app. Binary wheel only.
+      - 'python3 -m pip install --prefix=${FLATPAK_DEST} --ignore-installed --only-binary=:all: "cryptography>=3.1"'
   - name: python3-yaml
     buildsystem: simple
     build-options:
