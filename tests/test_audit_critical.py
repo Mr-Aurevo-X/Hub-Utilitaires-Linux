@@ -295,7 +295,7 @@ def test_rename_target_cannot_leave_folder(tmp_path: Path) -> None:
 
 
 def test_every_nav_page_builds() -> None:
-    import gi
+    gi = pytest.importorskip("gi")
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
@@ -354,6 +354,7 @@ def test_update_check_off_for_existing_prefs_without_key() -> None:
 
 
 def test_update_check_opt_in_is_kept() -> None:
+    pytest.importorskip("gi")
     from core import settings
 
     data = settings.load_settings()
@@ -363,7 +364,7 @@ def test_update_check_opt_in_is_kept() -> None:
 
 
 def test_startup_does_not_check_updates_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
-    import gi
+    gi = pytest.importorskip("gi")
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")

@@ -518,6 +518,7 @@ def test_search_limit_reads_find_max_results() -> None:
 
 
 def test_language_prompt_first_run_and_legacy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("gi")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     fresh = app_settings.load_settings()
     assert fresh["language_chosen"] is False
@@ -542,6 +543,7 @@ def test_language_prompt_first_run_and_legacy(tmp_path: Path, monkeypatch: pytes
 
 
 def test_settings_last_folder_and_page_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("gi")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     loaded = app_settings.load_settings()
     assert loaded["last_folder"] == ""
@@ -828,6 +830,7 @@ def test_http_json_retries_gateway_timeout(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_nav_registry_covers_all_pages() -> None:
+    pytest.importorskip("gi")
     from core import settings as app_settings
     from ui.nav import nav_groups, validate_nav_registry
 
@@ -838,6 +841,7 @@ def test_nav_registry_covers_all_pages() -> None:
 
 
 def test_nav_groups_expanded_settings_roundtrip(tmp_path, monkeypatch) -> None:
+    pytest.importorskip("gi")
     from core import settings as app_settings
 
     cfg = tmp_path / "cfg"

@@ -61,6 +61,7 @@ def test_treemap_rects_empty_and_zero_size() -> None:
 
 
 def test_favorite_searches_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("gi")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     settings = app_settings.load_settings()
     assert app_settings.favorite_searches(settings) == []
@@ -136,6 +137,7 @@ def test_language_toggle_relabels_without_rebuild() -> None:
 
 
 def test_folder_bar_constructs_without_nameerror() -> None:
+    pytest.importorskip("gi")
     from gi.repository import Gtk
 
     from ui.pages.folder_bar import FolderBar
@@ -146,6 +148,7 @@ def test_folder_bar_constructs_without_nameerror() -> None:
 
 
 def test_relabel_tree_updates_bound_label() -> None:
+    pytest.importorskip("gi")
     from gi.repository import Gtk
 
     from core import i18n
@@ -185,6 +188,7 @@ def test_pages_do_not_freeze_button_labels() -> None:
 
 
 def test_path_row_label_uses_basename() -> None:
+    pytest.importorskip("gi")
     from ui.pages.common import path_row_label
 
     title, tip = path_row_label(Path("/tmp/docs/report.pdf"), numbered=3)
