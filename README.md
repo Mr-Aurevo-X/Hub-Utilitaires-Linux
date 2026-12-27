@@ -2,7 +2,7 @@
 
 A local toolbox for Linux (GTK 4 + libadwaita): file search, batch renaming, batch jobs, disk map, hashes, images, PDF, archives, color picker and a text/password workshop, in one window. Nothing is uploaded.
 
-[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/Hub-Utilitaires-Linux?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MrAurevo/Hub-Utilitaires-Linux?style=flat-square&label=&color=e53935)](https://github.com/MrAurevo/Hub-Utilitaires-Linux/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20(Flatpak)-informational?style=flat-square)
 
@@ -43,10 +43,10 @@ You need [Flatpak](https://flatpak.org/setup/) with the Flathub remote. The GNOM
 ```bash
 rm -f org.mraurevox.HubUtilitaires.flatpak
 wget --no-continue -O org.mraurevox.HubUtilitaires.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/v1.1.8/org.mraurevox.HubUtilitaires.flatpak
+  https://github.com/MrAurevo/Hub-Utilitaires-Linux/releases/download/v1.1.8/org.mraurevox.HubUtilitaires.flatpak
 flatpak install --user -y --reinstall ./org.mraurevox.HubUtilitaires.flatpak
 wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/v1.1.8/INSTALLER-RACCOURCI-FLATPAK.sh
+  https://github.com/MrAurevo/Hub-Utilitaires-Linux/releases/download/v1.1.8/INSTALLER-RACCOURCI-FLATPAK.sh
 bash ./INSTALLER-RACCOURCI-FLATPAK.sh
 flatpak run org.mraurevox.HubUtilitaires
 ```
@@ -79,7 +79,7 @@ Build the Flatpak bundle: `make flatpak` (needs `flatpak-builder`). More: [packa
 
 ## Support the project
 
-If the app saves you time, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+If the app saves you time, you can support the author: https://mraurevo.com/#support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
 
 ## Security
 
@@ -97,4 +97,4 @@ Hub Utilitaires is provided as is, without warranty of any kind.
 
 ---
 
-Copyright © 2026 Mr-Aurevo-X · https://mr-aurevo-x.github.io
+Copyright © 2026 Mr-Aurevo-X · https://mraurevo.com
