@@ -30,12 +30,12 @@ DONATE_URLS = {
 
 DONATE_MESSAGE = {
     "fr": (
-        "Les apps publiques Mr-Aurevo-X sont et resteront gratuites.\n\n"
+        "Les apps publiques Mr-Aurevo sont et resteront gratuites.\n\n"
         "Soutien optionnel : Discord ou adresses crypto (copier-coller). "
         "100 % optionnel. L'application ne suit pas les dons."
     ),
     "en": (
-        "Mr-Aurevo-X public apps are and will stay free.\n\n"
+        "Mr-Aurevo public apps are and will stay free.\n\n"
         "Optional support: Discord or crypto addresses (copy-paste). "
         "never required. The app does not track donations."
     ),
@@ -62,7 +62,7 @@ LEGAL_CGU = _read_legal_file(
 )
 LEGAL_LICENSES = _read_legal_file(
     "licenses.md",
-    "Hub Utilitaires — GNU GPL-3.0-or-later © 2026 Mr-Aurevo-X.",
+    "Hub Utilitaires — GNU GPL-3.0-or-later © 2026 Mr-Aurevo.",
 )
 
 

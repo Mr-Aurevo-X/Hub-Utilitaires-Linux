@@ -1,7 +1,7 @@
 <!-- lang:fr -->
 # Mentions légales — Hub Utilitaires
 
-**Copyright © 2026 Mr-Aurevo-X.** Le code source est un logiciel libre sous licence [GPL-3.0-or-later](LICENSE). Le nom, l’app ID et les icônes : [TRADEMARK.md](TRADEMARK.md).
+**Copyright © 2026 Mr-Aurevo.** Le code source est un logiciel libre sous licence [GPL-3.0-or-later](LICENSE). Le nom, l’app ID et les icônes : [TRADEMARK.md](TRADEMARK.md).
 
 Textes complets (en anglais) : [TERMS.md](TERMS.md) · [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -16,7 +16,7 @@ Textes complets (en anglais) : [TERMS.md](TERMS.md) · [PRIVACY.md](PRIVACY.md) 
 
 ## Vie privée (RGPD)
 
-Mr-Aurevo-X **ne collecte aucune donnée personnelle**. Pas de compte, pas de télémétrie, pas de publicité.
+Mr-Aurevo **ne collecte aucune donnée personnelle**. Pas de compte, pas de télémétrie, pas de publicité.
 
 - Stockage local : `~/.config/Mr-Aurevo-X/hubs/utilitaires/` et `~/.local/share/hub-utilitaires/` (Flatpak : sous `~/.var/app/org.mraurevox.HubUtilitaires/`)
 - Les modules métier n’ouvrent **aucune** connexion réseau. Par défaut, l’app n’ouvre **aucune** connexion.
@@ -30,7 +30,7 @@ Contact : dépôt `Mr-Aurevo-X/Hub-Utilitaires-Linux`.
 <!-- lang:en -->
 # Legal notice — Hub Utilitaires
 
-**Copyright © 2026 Mr-Aurevo-X.** Source code is free software under [GPL-3.0-or-later](LICENSE). Name, app ID and icons: [TRADEMARK.md](TRADEMARK.md).
+**Copyright © 2026 Mr-Aurevo.** Source code is free software under [GPL-3.0-or-later](LICENSE). Name, app ID and icons: [TRADEMARK.md](TRADEMARK.md).
 
 Full texts: [TERMS.md](TERMS.md) · [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -45,7 +45,7 @@ Full texts: [TERMS.md](TERMS.md) · [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SE
 
 ## Privacy (GDPR)
 
-Mr-Aurevo-X **collects no personal data**. No account, no telemetry, no ads.
+Mr-Aurevo **collects no personal data**. No account, no telemetry, no ads.
 
 - Local storage: `~/.config/Mr-Aurevo-X/hubs/utilitaires/` and `~/.local/share/hub-utilitaires/` (Flatpak: under `~/.var/app/org.mraurevox.HubUtilitaires/`)
 - Feature modules open **no** network connections. By default the app opens **no** connection.

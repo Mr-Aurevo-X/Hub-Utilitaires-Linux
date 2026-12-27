@@ -1,6 +1,6 @@
 # Conditions d'utilisation — Hub Utilitaires
 
-Éditeur : Mr-Aurevo-X  
+Éditeur : Mr-Aurevo  
 Produit : **Hub Utilitaires**  
 Licence : GNU GPL-3.0-or-later
 
