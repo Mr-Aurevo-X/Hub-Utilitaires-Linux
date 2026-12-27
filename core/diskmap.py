@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Event
 
+from core import i18n
 from core.find import SKIP_DIRS
 
 DISPLAY_CAP = 400
@@ -42,14 +43,15 @@ class TreemapRect:
 
 
 def human_size(n: int) -> str:
+    byte = "o" if i18n.language() == "fr" else "B"
     value = float(max(0, int(n)))
-    for unit in ("o", "Kio", "Mio", "Gio", "Tio"):
-        if value < 1024.0 or unit == "Tio":
-            if unit == "o":
-                return f"{int(value)} {unit}"
-            return f"{value:.1f} {unit}"
+    if value < 1024.0:
+        return f"{int(value)} {byte}"
+    for prefix in ("Ki", "Mi", "Gi"):
         value /= 1024.0
-    return f"{int(n)} o"
+        if value < 1024.0:
+            return f"{value:.1f} {prefix}{byte}"
+    return f"{value / 1024.0:.1f} Ti{byte}"
 
 
 def _dir_size(root: Path, *, skip_known: bool, cancel: Event | None) -> int:

@@ -5,6 +5,7 @@ All notable changes to Hub Utilitaires (Linux). Releases are Flatpak bundles on
 
 ## Unreleased
 
+- Disk map: sizes use KiB, MiB and GiB in English (they kept the French units).
 - Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Links under these two owners only are accepted, and the redirect GitHub sends after the move is followed.
 - Removed the old tarball update channel and its packaging files: the app never used them and their repository no longer exists.
 
