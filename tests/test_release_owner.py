@@ -130,3 +130,10 @@ def test_moved_address_is_only_followed_from_the_releases_api(monkeypatch: pytes
     with pytest.raises(updater.UpdateError):
         update_fetch._opener().open(_asset("MrAurevo"))
     assert github.asked == [_asset("MrAurevo")]
+
+
+@pytest.mark.parametrize("tail", ["v9.0.0/x;id", "v9.0.0/$(id)", "v9.0.0/`id`", "v9.0.0/x\nid", "v9.0.0/a b", "v9.0.0/x&id", "v9.0.0/x?a=1&id", "v9.0.0/x|id", "v9.0.0/x'"])
+def test_no_shell_character_reaches_the_copied_commands(tail: str) -> None:
+    repo = updater.FLATPAK_PUBLIC_RELEASES.rstrip("/")
+    with pytest.raises(updater.UpdateError):
+        updater._require_allowed_url(f"{repo}/download/{tail}", kind="download")

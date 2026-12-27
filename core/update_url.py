@@ -53,6 +53,8 @@ _ALLOWED_API_URLS = frozenset(
     }
 )
 _TRANSIENT_HTTP = frozenset({502, 503, 504})
+# A download address ends up in commands to copy and paste: no shell character.
+_SAFE_DOWNLOAD_RE = re.compile(r"[A-Za-z0-9/._~:%+-]+")
 # Where api.github.com redirects a transferred repository. Only as a redirect target.
 _MOVED_RELEASES_RE = re.compile(
     r"https://api\.github\.com/repositories/[0-9]+/releases(?:/latest)?(?:\?per_page=[0-9]+)?"
@@ -106,7 +108,7 @@ def _require_allowed_url(url: str, *, kind: Literal["api", "download", "any"] = 
 
     github_ok = _is_our_repo(host, path)
     if kind == "download":
-        if github_ok:
+        if github_ok and _SAFE_DOWNLOAD_RE.fullmatch(text):
             return text
         raise UpdateError(f"Hôte ou dépôt non autorisé : {host}{path}")
 
