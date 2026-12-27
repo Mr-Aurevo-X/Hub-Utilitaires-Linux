@@ -10,9 +10,11 @@ import urllib.parse
 import urllib.request
 from typing import Any, Literal
 
-Channel = Literal["flatpak", "native"]
-
-SOURCE_REPO = "Mr-Aurevo-X/Hub-Utilitaires-Linux"
+# Owners of the public repository, before and after its transfer. GitHub answers the old
+# API address with a redirect, so the first one stays the address we query.
+GITHUB_OWNERS = ("Mr-Aurevo-X", "MrAurevo")
+REPO_NAME = "Hub-Utilitaires-Linux"
+SOURCE_REPO = f"{GITHUB_OWNERS[0]}/{REPO_NAME}"
 KIT_REPO = SOURCE_REPO
 FLATPAK_RELEASES_API = f"https://api.github.com/repos/{SOURCE_REPO}/releases"
 FLATPAK_RELEASES_LATEST_API = f"{FLATPAK_RELEASES_API}/latest"
@@ -27,16 +29,6 @@ SHORTCUT_ASSET = "INSTALLER-RACCOURCI-FLATPAK.sh"
 SHORTCUT_DIRECT = (
     f"https://github.com/{SOURCE_REPO}/releases/download/"
     "v{version}/" + SHORTCUT_ASSET
-)
-
-NATIVE_RELEASES_API = "https://api.github.com/repos/Mr-Aurevo-X/linux-releases/releases"
-NATIVE_RELEASES_LATEST_API = f"{NATIVE_RELEASES_API}/latest"
-NATIVE_RELEASES_LIST_API = f"{NATIVE_RELEASES_API}?per_page=5"
-NATIVE_PUBLIC_RELEASES = "https://github.com/Mr-Aurevo-X/linux-releases/releases"
-NATIVE_ASSET_TMPL = "MrAurevoX_Kit-{version}.tar.gz"
-NATIVE_DIRECT = (
-    "https://github.com/Mr-Aurevo-X/linux-releases/releases/download/"
-    "v{version}/" + NATIVE_ASSET_TMPL
 )
 
 APP_ID = "org.mraurevox.HubUtilitaires"
@@ -58,17 +50,12 @@ _ALLOWED_API_URLS = frozenset(
         FLATPAK_RELEASES_API,
         FLATPAK_RELEASES_LATEST_API,
         FLATPAK_RELEASES_LIST_API,
-        NATIVE_RELEASES_API,
-        NATIVE_RELEASES_LATEST_API,
-        NATIVE_RELEASES_LIST_API,
     }
 )
 _TRANSIENT_HTTP = frozenset({502, 503, 504})
-_ALLOWED_GITHUB_PATH_PREFIXES = (
-    f"/repos/{SOURCE_REPO}/",
-    f"/{SOURCE_REPO}/",
-    "/repos/Mr-Aurevo-X/linux-releases/",
-    "/Mr-Aurevo-X/linux-releases/",
+# Where api.github.com redirects a transferred repository. Only as a redirect target.
+_MOVED_RELEASES_RE = re.compile(
+    r"https://api\.github\.com/repositories/[0-9]+/releases(?:/latest)?(?:\?per_page=[0-9]+)?"
 )
 _CDN_HOSTS = frozenset(
     {
@@ -83,6 +70,18 @@ _MAX_BUNDLE_BYTES = 80 * 1024 * 1024
 
 class UpdateError(Exception):
     """Raised when download or install fails after an update was offered."""
+
+
+def _is_our_repo(host: str, path: str) -> bool:
+    """True for a path below our repository, under one of its two owners."""
+    parts = urllib.parse.unquote(path).split("/")[1:]
+    if host == "api.github.com" and parts[0] == "repos":
+        parts = parts[1:]
+    elif host != "github.com":
+        return False
+    if len(parts) < 3 or ".." in parts:
+        return False
+    return parts[0].lower() in {owner.lower() for owner in GITHUB_OWNERS} and parts[1] == REPO_NAME
 
 
 def _require_allowed_url(url: str, *, kind: Literal["api", "download", "any"] = "any") -> str:
@@ -105,9 +104,7 @@ def _require_allowed_url(url: str, *, kind: Literal["api", "download", "any"] = 
     if kind == "api":
         raise UpdateError("API de mise à jour non autorisée")
 
-    github_ok = host in {"github.com", "api.github.com"} and any(
-        path.startswith(prefix) for prefix in _ALLOWED_GITHUB_PATH_PREFIXES
-    )
+    github_ok = _is_our_repo(host, path)
     if kind == "download":
         if github_ok:
             return text
@@ -133,7 +130,9 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         headers: Any,
         newurl: str,
     ) -> urllib.request.Request | None:
-        _require_allowed_url(str(newurl), kind="any")
+        moved = req.full_url in _ALLOWED_API_URLS and _MOVED_RELEASES_RE.fullmatch(str(newurl))
+        if not moved:
+            _require_allowed_url(str(newurl), kind="any")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 

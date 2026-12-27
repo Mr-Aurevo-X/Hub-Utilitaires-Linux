@@ -14,21 +14,13 @@ from typing import Any
 from core import host
 from core.update_url import (
     APP_ID,
-    Channel,
     FLATPAK_ASSET,
     FLATPAK_DIRECT,
     FLATPAK_PUBLIC_RELEASES,
-    FLATPAK_RELEASES_API,
     FLATPAK_RELEASES_LATEST_API,
     FLATPAK_RELEASES_LIST_API,
     SHORTCUT_ASSET,
     SHORTCUT_DIRECT,
-    NATIVE_ASSET_TMPL,
-    NATIVE_DIRECT,
-    NATIVE_PUBLIC_RELEASES,
-    NATIVE_RELEASES_API,
-    NATIVE_RELEASES_LATEST_API,
-    NATIVE_RELEASES_LIST_API,
     TAG_PREFIX,
     UpdateError,
     _MAX_BUNDLE_BYTES,
@@ -42,11 +34,6 @@ from core.update_url import (
 )
 
 log = logging.getLogger("kit.updater")
-
-
-def update_channel() -> Channel:
-    """Public Hub Utilitaires releases are Flatpak-only (Mr-Aurevo-X/Hub Utilitaires)."""
-    return "flatpak"
 
 
 def local_version() -> str:
@@ -80,23 +67,17 @@ def updates_dir() -> Path:
     return path
 
 
-def public_download_url(version: str, channel: Channel | None = None) -> str:
-    ch = channel or update_channel()
-    if ch == "flatpak":
-        return FLATPAK_DIRECT.format(version=version)
-    return NATIVE_DIRECT.format(version=version)
+def public_download_url(version: str) -> str:
+    return FLATPAK_DIRECT.format(version=version)
 
 
-def restart_hint(channel: Channel | None = None) -> str:
-    ch = channel or update_channel()
-    if ch == "flatpak":
-        return f"flatpak run {APP_ID}"
-    return "hub-utilitaires"
+def restart_hint() -> str:
+    return f"flatpak run {APP_ID}"
 
 
 def flatpak_install_block(info: dict[str, Any]) -> str:
     version = str(info.get("version") or "")
-    url = str(info.get("download_url") or public_download_url(version, "flatpak"))
+    url = str(info.get("download_url") or public_download_url(version))
     asset = str(info.get("asset_name") or FLATPAK_ASSET)
     shortcut_url = str(info.get("shortcut_url") or SHORTCUT_DIRECT.format(version=version))
     return (
@@ -111,13 +92,7 @@ def flatpak_install_block(info: dict[str, Any]) -> str:
 
 
 def format_update_dialog_commands(info: dict[str, Any]) -> str:
-    channel = str(info.get("channel") or update_channel())
-    if channel == "flatpak":
-        return flatpak_install_block(info)
-    latest = str(info.get("version") or "?")
-    url = str(info.get("download_url") or public_download_url(latest, "native"))
-    asset = NATIVE_ASSET_TMPL.format(version=latest)
-    return f"curl -fL -o {asset} \\\n  {url}"
+    return flatpak_install_block(info)
 
 
 def format_update_dialog_body(info: dict[str, Any]) -> str:
@@ -188,18 +163,11 @@ def _snippet(body: str | None) -> str:
     return text
 
 
-def _asset_name(channel: Channel, version: str) -> str:
-    if channel == "flatpak":
-        return FLATPAK_ASSET
-    return NATIVE_ASSET_TMPL.format(version=version)
-
-
-def _asset_url(item: dict[str, Any], version: str, channel: Channel) -> str:
-    wanted = _asset_name(channel, version)
+def _asset_url(item: dict[str, Any], version: str) -> str:
     for asset in item.get("assets") or []:
         if not isinstance(asset, dict):
             continue
-        if asset.get("name") != wanted:
+        if asset.get("name") != FLATPAK_ASSET:
             continue
         url = str(asset.get("browser_download_url") or "").strip()
         if not url:
@@ -208,27 +176,20 @@ def _asset_url(item: dict[str, Any], version: str, channel: Channel) -> str:
             return _require_allowed_url(url, kind="download")
         except UpdateError:
             continue
-    return public_download_url(version, channel)
+    return public_download_url(version)
 
 
 def check_for_update(*, raise_on_error: bool = False) -> dict[str, Any] | None:
-    """Return latest newer Hub Utilitaires release for the active channel, or None."""
-    channel = update_channel()
-    if channel == "flatpak":
-        apis = (FLATPAK_RELEASES_LATEST_API, FLATPAK_RELEASES_LIST_API)
-        public = FLATPAK_PUBLIC_RELEASES
-    else:
-        apis = (NATIVE_RELEASES_LATEST_API, NATIVE_RELEASES_LIST_API)
-        public = NATIVE_PUBLIC_RELEASES
+    """Return latest newer Hub Utilitaires release, or None."""
     payload: Any = None
     last_http: urllib.error.HTTPError | None = None
-    for api in apis:
+    for api in (FLATPAK_RELEASES_LATEST_API, FLATPAK_RELEASES_LIST_API):
         try:
             payload = _http_json(api)
             break
         except urllib.error.HTTPError as exc:
             last_http = exc
-            log.info("update check skipped (HTTP %s, channel=%s, url=%s)", exc.code, channel, api)
+            log.info("update check skipped (HTTP %s, url=%s)", exc.code, api)
             if exc.code in _TRANSIENT_HTTP:
                 continue
             if raise_on_error:
@@ -237,10 +198,10 @@ def check_for_update(*, raise_on_error: bool = False) -> dict[str, Any] | None:
         except UpdateError:
             if raise_on_error:
                 raise
-            log.info("update check skipped (url refusée, channel=%s)", channel)
+            log.info("update check skipped (url refusée)")
             return None
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
-            log.info("update check skipped (%s, channel=%s)", exc, channel)
+            log.info("update check skipped (%s)", exc)
             if raise_on_error:
                 raise UpdateError(str(exc)) from exc
             return None
@@ -277,14 +238,12 @@ def check_for_update(*, raise_on_error: bool = False) -> dict[str, Any] | None:
         if parsed is None or parsed <= best_tuple:
             continue
         # Prefer releases that actually ship the expected asset.
-        url = _asset_url(item, version, channel)
+        url = _asset_url(item, version)
         try:
             url = _require_allowed_url(url, kind="download")
         except UpdateError:
             continue
-        if channel == "native" and not url.split("?", 1)[0].endswith(".tar.gz"):
-            continue
-        if channel == "flatpak" and not url.split("?", 1)[0].endswith(".flatpak"):
+        if not url.split("?", 1)[0].endswith(".flatpak"):
             continue
         best_tuple = parsed
         best = {
@@ -293,10 +252,9 @@ def check_for_update(*, raise_on_error: bool = False) -> dict[str, Any] | None:
             "tag": tag or f"{TAG_PREFIX}{version}",
             "name": name,
             "notes": _snippet(str(item.get("body") or "")),
-            "html_url": str(item.get("html_url") or public),
+            "html_url": str(item.get("html_url") or FLATPAK_PUBLIC_RELEASES),
             "download_url": url,
-            "channel": channel,
-            "asset_name": _asset_name(channel, version),
+            "asset_name": FLATPAK_ASSET,
         }
 
     return best

@@ -52,7 +52,7 @@ Les tests de l'app n'ont jamais touché le vrai `~/.config` : `tests/conftest.py
 
 - **Build Flatpak non reproductible** : modules Pillow/pypdf/PyYAML/segno installés par `pip` avec `--share=network` au moment du build, sans hash ni version figée. Refusé par Flathub ; à remplacer par des sources `type: file` + sha256 (ex. `flatpak-pip-generator`).
 - **Source `type: dir path: ../..`** : tout le dépôt (dont `dist/`, `.git`) est copié dans le build. Ajouter `skip:` pour `dist`, `.git`, `.flatpak-builder`.
-- **Code mort de mise à jour automatique** : `apply_update`, `install_bundle`, `install_flatpak_bundle`, `install_native_tarball`, `open_terminal_script` (`core/update_install.py`, réexportés par `core/updater.py`) ne sont appelés par aucune page. Ils contredisent « pas d'installation automatique » : à supprimer.
+- **Code mort de mise à jour automatique** : `apply_update`, `install_flatpak_bundle`, `open_terminal_script` (`core/update_install.py`, réexportés par `core/updater.py`) ne sont appelés par aucune page. Ils contredisent « pas d'installation automatique » : à supprimer.
 - **`hashutil.verify_manifest`** accepte des chemins absolus ou `../` dans un fichier SHA256SUMS : il ne fait que lire et hasher (aucune écriture), mais un manifeste externe peut faire lire n'importe quel fichier accessible. Restreindre à la racine.
 - **`hashutil.parse_manifest_line`** : un nom de fichier qui commence par une espace perd cette espace.
 - **`fileutil.extract_archive`** : protégé contre le zip-slip, mais écrase sans demander les fichiers existants et charge chaque membre entièrement en mémoire (bombe de décompression possible).
@@ -67,9 +67,9 @@ Les tests de l'app n'ont jamais touché le vrai `~/.config` : `tests/conftest.py
 ## 5. Chemins de release non-Flatpak (décision : Flatpak uniquement) — signalés, non développés
 
 - `Makefile` cible `dist` → `MrAurevoX_Kit-<version>.tar.gz` (+ `MANIFEST`, qui oublie d'ailleurs `INSTALLER-RACCOURCI-FLATPAK.sh`).
-- `packaging/publish-to-linux-releases.sh` et `packaging/public-readme-native.md.in` : publication du tarball sur `Mr-Aurevo-X/linux-releases`, **dépôt qui n'existe plus** (`gh repo view` : introuvable).
-- `core/update_url.py` / `update_fetch.py` : canal `native` (`NATIVE_RELEASES_API`, `NATIVE_DIRECT`, `install_native_tarball`) vers ce même dépôt inexistant. `update_channel()` renvoie toujours `flatpak`, donc c'est du code mort.
-- `packaging/COMPAT.md` décrit encore une ligne « Natif — linux-releases ».
+- ~~`packaging/public-readme-*.md.in` et `sync-public-readmes.sh`~~ : visaient un dépôt qui n'existe plus, supprimés le 2026-12-27.
+- ~~`core/update_url.py` / `update_fetch.py` : canal `native` (archive `.tar.gz`)~~ : code mort, supprimé le 2026-12-27.
+- ~~`packaging/COMPAT.md` : ligne « Natif »~~ : retirée le 2026-12-27.
 - `install.sh` / `uninstall.sh` / `LANCER.sh` : installation native depuis les sources (dev local, autorisé).
 
 ## 6. Licence et fichiers légaux (alignés sur l'app Windows `Hub-Utilitaires`)

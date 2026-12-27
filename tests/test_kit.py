@@ -33,21 +33,15 @@ from core import (
 
 
 def test_update_urls_allow_our_github_only() -> None:
-    ok_native = (
-        "https://github.com/Mr-Aurevo-X/linux-releases/releases/download/"
-        "Hub-Utilitaires-v0.1.0/MrAurevoX_Kit-0.1.0.tar.gz"
-    )
     ok_flatpak = (
         "https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/download/"
         "v0.1.0/org.mraurevox.HubUtilitaires.flatpak"
     )
     ok_cdn = "https://release-assets.githubusercontent.com/github-production-release-asset/abc"
-    assert updater._require_allowed_url(ok_native, kind="download") == ok_native
     assert updater._require_allowed_url(ok_flatpak, kind="download") == ok_flatpak
     assert updater._require_allowed_url(ok_cdn, kind="any") == ok_cdn
     with pytest.raises(updater.UpdateError):
         updater._require_allowed_url(ok_cdn, kind="download")
-    assert updater._require_allowed_url(updater.NATIVE_RELEASES_API, kind="api") == updater.NATIVE_RELEASES_API
     assert updater._require_allowed_url(updater.FLATPAK_RELEASES_API, kind="api") == updater.FLATPAK_RELEASES_API
     latest = updater.FLATPAK_RELEASES_LATEST_API
     assert latest.endswith("/releases/latest")
@@ -60,13 +54,13 @@ def test_update_urls_allow_our_github_only() -> None:
 @pytest.mark.parametrize(
     "url",
     [
-        "http://github.com/Mr-Aurevo-X/linux-releases/releases",
+        "http://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases",
         "https://evil.example/malware.tar.gz",
         "https://github.com/evil/malware/releases/download/x/x.tar.gz",
         "https://api.github.com/repos/evil/malware/releases",
         "file:///etc/passwd",
-        "https://user:pass@github.com/Mr-Aurevo-X/linux-releases/x",
-        "https://github.com:8443/Mr-Aurevo-X/linux-releases/x",
+        "https://user:pass@github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/x",
+        "https://github.com:8443/Mr-Aurevo-X/Hub-Utilitaires-Linux/x",
         "javascript:alert(1)",
     ],
 )
@@ -79,13 +73,13 @@ def test_asset_url_ignores_foreign_download() -> None:
     item = {
         "assets": [
             {
-                "name": "MrAurevoX_Kit-0.1.0.tar.gz",
-                "browser_download_url": "https://evil.example/backdoor.tar.gz",
+                "name": updater.FLATPAK_ASSET,
+                "browser_download_url": "https://evil.example/backdoor.flatpak",
             }
         ]
     }
-    url = updater._asset_url(item, "0.1.0", "native")
-    assert url == updater.public_download_url("0.1.0", "native")
+    url = updater._asset_url(item, "0.1.0")
+    assert url == updater.public_download_url("0.1.0")
     updater._require_allowed_url(url, kind="download")
 
 
@@ -734,7 +728,6 @@ def test_update_dialog_splits_commands_from_body() -> None:
         "version": "2.2.7",
         "current": "2.2.6",
         "html_url": "https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases/tag/v2.2.7",
-        "channel": "flatpak",
         "notes": "## Hub Utilitaires 2.2.7\nNotes release.",
     }
     body = format_update_dialog_body(info)

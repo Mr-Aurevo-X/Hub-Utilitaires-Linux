@@ -1,27 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Install Hub Utilitaires updates (Flatpak / native) and launch the terminal scripts."""
+"""Install Hub Utilitaires updates (Flatpak) and launch the terminal scripts."""
 
 from __future__ import annotations
 
-import shutil
 import subprocess
-import tarfile
-import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
 from core import host
 from core.update_fetch import (
-    _asset_name,
     download_bundle,
     local_version,
-    update_channel,
     updates_dir,
 )
 from core.update_url import (
     APP_ID,
-    Channel,
+    FLATPAK_ASSET,
     SHORTCUT_ASSET,
     SHORTCUT_DIRECT,
     UpdateError,
@@ -52,70 +47,14 @@ def install_flatpak_bundle(path: Path) -> None:
     raise UpdateError(err)
 
 
-def _find_extract_root(extract_dir: Path) -> Path:
-    children = [p for p in extract_dir.iterdir() if p.is_dir()]
-    for child in children:
-        if (child / "install.sh").is_file() and (child / "main.py").is_file():
-            return child
-    if (extract_dir / "install.sh").is_file() and (extract_dir / "main.py").is_file():
-        return extract_dir
-    raise UpdateError("Archive native invalide : install.sh / main.py introuvables")
-
-
-def install_native_tarball(path: Path) -> None:
-    archive = path.expanduser().resolve()
-    if not archive.is_file():
-        raise UpdateError(f"Archive introuvable : {archive}")
-    # Extract outside the live install tree — rsync --delete into
-    # ~/.local/share/hub-utilitaires would delete a nested source mid-copy.
-    work = Path(tempfile.mkdtemp(prefix="kit-update-"))
-    try:
-        try:
-            with tarfile.open(archive, "r:gz") as tar:
-                # Python 3.12+: refuse suspicious members when available.
-                extract_kw: dict[str, Any] = {}
-                if hasattr(tarfile, "data_filter"):
-                    extract_kw["filter"] = "data"
-                tar.extractall(work, **extract_kw)
-        except (tarfile.TarError, OSError) as exc:
-            raise UpdateError(f"Extraction impossible : {exc}") from exc
-        root = _find_extract_root(work)
-        install_sh = root / "install.sh"
-        completed = host.run(
-            ["bash", str(install_sh), "--skip-deps"],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=300,
-            cwd=str(root),
-        )
-        if completed.returncode != 0:
-            err = (completed.stderr or completed.stdout or "install.sh a échoué").strip()
-            raise UpdateError(err)
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
-
-
-def install_bundle(path: Path, channel: Channel | None = None) -> None:
-    ch = channel or update_channel()
-    if ch == "flatpak":
-        install_flatpak_bundle(path)
-    else:
-        install_native_tarball(path)
-
-
 def apply_update(info: dict[str, Any]) -> Path:
     url = _require_allowed_url(str(info.get("download_url") or ""), kind="download")
-    channel: Channel = "flatpak"
-    raw_ch = str(info.get("channel") or update_channel())
-    if raw_ch in ("flatpak", "native"):
-        channel = raw_ch  # type: ignore[assignment]
     version = str(info.get("version") or "").strip()
     if parse_semver(version) is None:
         raise UpdateError("Version de mise à jour invalide")
-    dest = updates_dir() / _asset_name(channel, version)
+    dest = updates_dir() / FLATPAK_ASSET
     bundle = download_bundle(url, dest=dest)
-    install_bundle(bundle, channel=channel)
+    install_flatpak_bundle(bundle)
     return bundle
 
 
@@ -131,8 +70,6 @@ def write_check_report_script(
     """Terminal script that shows the update-check result (and optional install)."""
     script = updates_dir() / "run-check.sh"
     current = local_version()
-    channel = update_channel()
-    canal = "Flatpak" if channel == "flatpak" else "natif"
     lines = [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
@@ -141,7 +78,7 @@ def write_check_report_script(
         'echo "=========================================="',
         "echo",
         f'echo "Version locale : {current}"',
-        f'echo "Canal         : {canal}"',
+        'echo "Canal         : Flatpak"',
         "echo",
     ]
     if error:
@@ -195,27 +132,20 @@ def write_check_report_script(
 def write_update_script(info: dict[str, Any]) -> Path:
     """Write a visible bash updater that downloads, installs, then relaunches."""
     url = _require_allowed_url(str(info.get("download_url") or "").strip(), kind="download")
-    channel: Channel = "flatpak"
-    raw_ch = str(info.get("channel") or update_channel())
-    if raw_ch in ("flatpak", "native"):
-        channel = raw_ch  # type: ignore[assignment]
     version = str(info.get("version") or "?").strip() or "?"
     if parse_semver(version) is None:
         raise UpdateError("Version de mise à jour invalide")
-    dest = updates_dir() / _asset_name(channel, version)
+    dest = updates_dir() / FLATPAK_ASSET
     script = updates_dir() / "run-update.sh"
-    # /tmp — never extract under ~/.local/share/hub-utilitaires (rsync self-delete).
-    work = Path(tempfile.gettempdir()) / f"kit-update-{version}"
     curl = (
         "curl -fL --proto '=https' --tlsv1.2 "
         f"--max-filesize {_MAX_BUNDLE_BYTES} --progress-bar -o "
         f"{_shell_quote(str(dest))} {_shell_quote(url)}"
     )
 
-    if channel == "flatpak":
-        shortcut_url = SHORTCUT_DIRECT.format(version=version)
-        shortcut_dest = updates_dir() / SHORTCUT_ASSET
-        body = f"""#!/usr/bin/env bash
+    shortcut_url = SHORTCUT_DIRECT.format(version=version)
+    shortcut_dest = updates_dir() / SHORTCUT_ASSET
+    body = f"""#!/usr/bin/env bash
 set -euo pipefail
 echo "=========================================="
 echo " Hub Utilitaires — mise à jour Flatpak {version}"
@@ -233,44 +163,6 @@ bash {_shell_quote(str(shortcut_dest))}
 echo
 echo "==> Relance de l'application…"
 nohup flatpak run {APP_ID} >/dev/null 2>&1 &
-sleep 1
-echo
-echo "OK — Hub Utilitaires {version} installé."
-echo "Vous pouvez fermer ce terminal."
-"""
-    else:
-        body = f"""#!/usr/bin/env bash
-set -euo pipefail
-echo "=========================================="
-echo " Hub Utilitaires — mise à jour native {version}"
-echo "=========================================="
-echo
-echo "==> Téléchargement…"
-{curl}
-echo
-echo "==> Extraction…"
-rm -rf {_shell_quote(str(work))}
-mkdir -p {_shell_quote(str(work))}
-tar -xzf {_shell_quote(str(dest))} -C {_shell_quote(str(work))}
-ROOT="$(find {_shell_quote(str(work))} -maxdepth 2 -type f -name install.sh | head -n1 | xargs -r dirname)"
-if [[ -z "${{ROOT}}" || ! -f "${{ROOT}}/install.sh" ]]; then
-  echo "ERREUR : install.sh introuvable dans l'archive." >&2
-  exit 1
-fi
-echo "==> Installation (install.sh --skip-deps)…"
-bash "${{ROOT}}/install.sh" --skip-deps
-rm -rf {_shell_quote(str(work))}
-echo
-echo "==> Relance de l'application…"
-if command -v hub-utilitaires >/dev/null 2>&1; then
-  nohup hub-utilitaires >/dev/null 2>&1 &
-elif [[ -x "$HOME/.local/bin/hub-utilitaires" ]]; then
-  nohup "$HOME/.local/bin/hub-utilitaires" >/dev/null 2>&1 &
-elif [[ -f "$HOME/.local/share/hub-utilitaires/LANCER.sh" ]]; then
-  nohup bash "$HOME/.local/share/hub-utilitaires/LANCER.sh" >/dev/null 2>&1 &
-else
-  echo "ATTENTION : lanceur introuvable — relancez manuellement hub-utilitaires."
-fi
 sleep 1
 echo
 echo "OK — Hub Utilitaires {version} installé."

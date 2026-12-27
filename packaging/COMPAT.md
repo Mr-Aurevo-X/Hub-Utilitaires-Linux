@@ -1,13 +1,12 @@
 # Compatibilité Hub Utilitaires
 
-## Deux canaux publics
+## Canal public
 
 | Canal | Repo | Assets | Garantie |
 | --- | --- | --- | --- |
-| Flatpak (recommandé) | [Hub-Utilitaires-Linux releases](https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases) | `org.mraurevox.HubUtilitaires.flatpak` | Même UI sur Mint, Ubuntu, Fedora, Arch, CachyOS, openSUSE (runtime Flathub GNOME 51) ; MAJ : vérification GitHub + commandes à copier |
-| Natif | [linux-releases](https://github.com/Mr-Aurevo-X/linux-releases) | `MrAurevoX_Kit-*.tar.gz` (nom de fichier **historique** du canal ; produit = Hub Utilitaires) | Paquets de **votre** distro via `install.sh` ; **MAJ auto** (`install.sh --skip-deps`) |
+| **Flatpak (seul canal)** | [Hub-Utilitaires-Linux releases](https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases) | `org.mraurevox.HubUtilitaires.flatpak` | Même UI sur Mint, Ubuntu, Fedora, Arch, CachyOS, openSUSE (runtime Flathub GNOME 51) ; MAJ : vérification GitHub + commandes à copier |
 
-Le dépôt source `Hub-Utilitaires-Linux` est **public** et héberge les releases Flatpak.
+Le dépôt source `Hub-Utilitaires-Linux` est **public** et héberge les releases Flatpak. Plus de tarball native publique : `install.sh` sert à installer depuis les sources.
 
 ## Flatpak — prérequis
 

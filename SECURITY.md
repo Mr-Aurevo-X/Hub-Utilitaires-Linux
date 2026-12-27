@@ -44,7 +44,7 @@ sources.
 - Batch rename checks every target before moving anything and puts files back if a rename fails.
 - The app opens no network port. The only request it can make on its own is the update check,
   which is **off by default** and only accepts `api.github.com` / `github.com` over HTTPS for this
-  repository.
+  repository (owner `Mr-Aurevo-X` or `MrAurevo`).
 - Flatpak permissions: Wayland/X11, GPU, your home folder (it is a file tool), network (update
   check only) and `org.freedesktop.Flatpak`. The last one lets the app run a few host commands
   through `flatpak-spawn --host` (`zbarimg` to read a QR code, `flatpak info`); see `AUDIT.md`.

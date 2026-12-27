@@ -118,10 +118,8 @@ def test_product_truth_hub_not_kit_identity() -> None:
     update_url = (root / "core" / "update_url.py").read_text(encoding="utf-8")
     assert "Kit updates" not in update_url
     assert "SOURCE_REPO" in update_url
-    assert "MrAurevoX_Kit-{version}.tar.gz" in update_url
     compat = (root / "packaging" / "COMPAT.md").read_text(encoding="utf-8")
     assert "Hub Utilitaires" in compat
-    assert "historique" in compat.lower()
 
 
 def test_language_toggle_relabels_without_rebuild() -> None:
