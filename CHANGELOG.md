@@ -3,8 +3,10 @@
 All notable changes to Hub Utilitaires (Linux). Releases are Flatpak bundles on
 [GitHub Releases](https://github.com/Mr-Aurevo-X/Hub-Utilitaires-Linux/releases).
 
-## Unreleased
+## 1.1.8 — 2026-12-27
 
+- The title bar shows the app name and its version. The author is displayed as Mr-Aurevo.
+- The update button uses an icon that every theme has.
 - Disk map: sizes use KiB, MiB and GiB in English (they kept the French units).
 - Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Links under these two owners only are accepted, and the redirect GitHub sends after the move is followed.
 - Removed the old tarball update channel and its packaging files: the app never used them and their repository no longer exists.
