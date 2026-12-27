@@ -6,11 +6,17 @@ A local toolbox for Linux (GTK 4 + libadwaita): file search, batch renaming, bat
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20(Flatpak)-informational?style=flat-square)
 
-![Hub Utilitaires: the Search page in English](docs/screenshots/ui.png)
-
 > **Work in progress.** Renaming, moving duplicates, search and replace and the other actions that
 > change your files come **without any warranty**. Check the preview before you apply, and keep a
 > backup of what matters. See [TERMS.md](TERMS.md).
+
+![Hub Utilitaires: search page](docs/screenshots/search.png)
+
+*Search page. Example screenshot: all the data shown is made up, nothing in it is real.*
+
+![Hub Utilitaires: map page](docs/screenshots/map.png)
+
+*Map page. Example screenshot: all the data shown is made up, nothing in it is real.*
 
 ## Features
 
