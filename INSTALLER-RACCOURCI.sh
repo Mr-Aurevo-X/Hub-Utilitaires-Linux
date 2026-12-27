@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Crée un raccourci Bureau qui lance correctement l'app (partage noexec).
 set -e
 SHARE="$(cd "$(dirname "$0")" && pwd)"

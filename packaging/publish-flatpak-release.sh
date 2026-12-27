@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Publie le .flatpak Hub Utilitaires sur le dépôt public Mr-Aurevo-X/Hub Utilitaires.
 #
 # Usage :

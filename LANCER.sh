@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Lance Hub Utilitaires.
 # - code sur un partage (souvent noexec) → toujours via bash + python3 système
 # - GTK4 / Libadwaita / PyGObject / Pillow viennent des paquets distro
